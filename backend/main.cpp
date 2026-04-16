@@ -19,6 +19,7 @@
  */
 
 #include "utility_system.h"
+#include "menu.h"
 #include <iostream>
 
 int main() {
@@ -29,8 +30,9 @@ int main() {
     // 创建管理系统实例
     UtilityManagementSystem system;
     
-    // 运行系统
-    system.run();
+    // 创建菜单并运行
+    Menu menu(system);
+    menu.run();
     
     return 0;
 }

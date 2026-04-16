@@ -3,23 +3,20 @@
 CXX = g++
 CXXFLAGS = -std=c++11 -Wall -Wextra
 TARGET = utility_system
-SOURCES = main.cpp utility_system.cpp
-HEADERS = utility_system.h
+SOURCES = main.cpp utility_system.cpp common.cpp user.cpp meter_record.cpp price_standard.cpp menu.cpp
+HEADERS = utility_system.h common.h user.h meter_record.h price_standard.h menu.h
+OBJECTS = $(SOURCES:.cpp=.o)
 
 # 默认目标
 all: $(TARGET)
 
 # 链接
-$(TARGET): main.o utility_system.o
+$(TARGET): $(OBJECTS)
 	$(CXX) $(CXXFLAGS) -o $@ $^
 
-# 编译main.cpp
-main.o: main.cpp $(HEADERS)
-	$(CXX) $(CXXFLAGS) -c main.cpp
-
-# 编译utility_system.cpp
-utility_system.o: utility_system.cpp $(HEADERS)
-	$(CXX) $(CXXFLAGS) -c utility_system.cpp
+# 通用编译规则
+%.o: %.cpp $(HEADERS)
+	$(CXX) $(CXXFLAGS) -c $<
 
 # 清理
 clean:
