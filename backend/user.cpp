@@ -5,6 +5,7 @@ User::User(const string& id, const string& name, const string& addr,
     : userId(id), name(name), address(addr), phone(phone), userType(type) {}
 
 double User::calculateFee(double usage, double price, double freeQuota) const {
+    (void)freeQuota;
     return usage * price;
 }
 
@@ -27,6 +28,7 @@ void StaffUser::display() const {
 }
 
 double StaffUser::calculateFee(double usage, double price, double freeQuota) const {
+    (void)freeQuota;
     return usage * price;
 }
 
