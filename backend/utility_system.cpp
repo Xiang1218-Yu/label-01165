@@ -1,235 +1,4 @@
 #include "utility_system.h"
-#include <sstream>
-#include <algorithm>
-#include <ctime>
-#include <limits>
-
-// 辅助函数：安全读取整数输入
-int safeInputInt() {
-    int value;
-    while (!(cin >> value)) {
-        cin.clear();  // 清除错误状态
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');  // 清除缓冲区
-        cout << "输入无效，请输入数字: ";
-    }
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');  // 清除剩余字符
-    return value;
-}
-
-// 辅助函数：安全读取字符串输入
-string safeInputString() {
-    string value;
-    cin >> value;
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    return value;
-}
-
-// 辅助函数：安全读取浮点数输入
-double safeInputDouble() {
-    double value;
-    while (!(cin >> value)) {
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "输入无效，请输入数字: ";
-    }
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    return value;
-}
-
-// ==================== PriceStandard 类实现 ====================
-
-PriceStandard::PriceStandard() {
-    // 默认收费标准
-    waterPriceStaff = 3.0;        // 教工水费 3.0元/吨
-    waterPriceStudent = 4.5;      // 学生水费 4.5元/吨（超出免费额度部分）
-    electricPriceStaff = 0.6;     // 教工电费 0.6元/度
-    electricPriceStudent = 0.8;   // 学生电费 0.8元/度（超出免费额度部分）
-    gasPriceStaff = 2.5;          // 教工煤气 2.5元/立方米
-    gasPriceStudent = 3.0;        // 学生煤气 3.0元/立方米（超出免费额度部分）
-    
-    // 学生免费额度
-    studentFreeWater = 3.0;       // 免费水量 3吨
-    studentFreeElectric = 20.0;   // 免费电量 20度
-    studentFreeGas = 5.0;         // 免费煤气 5立方米
-}
-
-double PriceStandard::getWaterPrice(UserType type) const {
-    return (type == UserType::STAFF) ? waterPriceStaff : waterPriceStudent;
-}
-
-double PriceStandard::getElectricPrice(UserType type) const {
-    return (type == UserType::STAFF) ? electricPriceStaff : electricPriceStudent;
-}
-
-double PriceStandard::getGasPrice(UserType type) const {
-    return (type == UserType::STAFF) ? gasPriceStaff : gasPriceStudent;
-}
-
-void PriceStandard::setWaterPrice(UserType type, double price) {
-    if (type == UserType::STAFF) {
-        waterPriceStaff = price;
-    } else {
-        waterPriceStudent = price;
-    }
-}
-
-void PriceStandard::setElectricPrice(UserType type, double price) {
-    if (type == UserType::STAFF) {
-        electricPriceStaff = price;
-    } else {
-        electricPriceStudent = price;
-    }
-}
-
-void PriceStandard::setGasPrice(UserType type, double price) {
-    if (type == UserType::STAFF) {
-        gasPriceStaff = price;
-    } else {
-        gasPriceStudent = price;
-    }
-}
-
-void PriceStandard::setFreeQuota(double water, double electric, double gas) {
-    studentFreeWater = water;
-    studentFreeElectric = electric;
-    studentFreeGas = gas;
-}
-
-void PriceStandard::display() const {
-    cout << "\n╔══════════════════════════════════════════════════════════╗" << endl;
-    cout << "║                    收费标准信息                           ║" << endl;
-    cout << "╠══════════════════════════════════════════════════════════╣" << endl;
-    cout << "║ 项目          │ 教工单价          │ 学生单价(超额)       ║" << endl;
-    cout << "╠══════════════════════════════════════════════════════════╣" << endl;
-    cout << "║ 水费          │ " << setw(8) << fixed << setprecision(2) << waterPriceStaff 
-         << " 元/吨    │ " << setw(8) << waterPriceStudent << " 元/吨     ║" << endl;
-    cout << "║ 电费          │ " << setw(8) << electricPriceStaff 
-         << " 元/度    │ " << setw(8) << electricPriceStudent << " 元/度     ║" << endl;
-    cout << "║ 煤气费        │ " << setw(8) << gasPriceStaff 
-         << " 元/m³    │ " << setw(8) << gasPriceStudent << " 元/m³     ║" << endl;
-    cout << "╠══════════════════════════════════════════════════════════╣" << endl;
-    cout << "║ 学生免费额度：                                            ║" << endl;
-    cout << "║   水：" << setw(6) << studentFreeWater << " 吨  |  电：" << setw(6) << studentFreeElectric 
-         << " 度  |  煤气：" << setw(6) << studentFreeGas << " m³  ║" << endl;
-    cout << "╚══════════════════════════════════════════════════════════╝" << endl;
-}
-
-// ==================== User 类实现 ====================
-
-User::User(const string& id, const string& name, const string& addr, 
-           const string& phone, UserType type)
-    : userId(id), name(name), address(addr), phone(phone), userType(type) {}
-
-double User::calculateFee(double usage, double price, double freeQuota) const {
-    // 基类默认实现：直接计算费用
-    return usage * price;
-}
-
-// ==================== StaffUser 类实现 ====================
-
-StaffUser::StaffUser(const string& id, const string& name, const string& addr,
-                     const string& phone, const string& dept, const string& staffId)
-    : User(id, name, addr, phone, UserType::STAFF), 
-      department(dept), staffId(staffId) {}
-
-void StaffUser::display() const {
-    cout << "┌────────────────────────────────────────┐" << endl;
-    cout << "│ 用户类型: 教工                          │" << endl;
-    cout << "├────────────────────────────────────────┤" << endl;
-    cout << "│ 用户ID:   " << setw(28) << left << userId << " │" << endl;
-    cout << "│ 姓名:     " << setw(28) << name << " │" << endl;
-    cout << "│ 工号:     " << setw(28) << staffId << " │" << endl;
-    cout << "│ 部门:     " << setw(28) << department << " │" << endl;
-    cout << "│ 地址:     " << setw(28) << address << " │" << endl;
-    cout << "│ 电话:     " << setw(28) << phone << " │" << endl;
-    cout << "└────────────────────────────────────────┘" << endl;
-}
-
-double StaffUser::calculateFee(double usage, double price, double freeQuota) const {
-    // 教工无免费额度，直接按用量计费
-    return usage * price;
-}
-
-// ==================== StudentUser 类实现 ====================
-
-StudentUser::StudentUser(const string& id, const string& name, const string& addr,
-                         const string& phone, const string& stuId, 
-                         const string& dorm, int grade)
-    : User(id, name, addr, phone, UserType::STUDENT),
-      studentId(stuId), dormitory(dorm), grade(grade) {}
-
-void StudentUser::display() const {
-    cout << "┌────────────────────────────────────────┐" << endl;
-    cout << "│ 用户类型: 学生                          │" << endl;
-    cout << "├────────────────────────────────────────┤" << endl;
-    cout << "│ 用户ID:   " << setw(28) << left << userId << " │" << endl;
-    cout << "│ 姓名:     " << setw(28) << name << " │" << endl;
-    cout << "│ 学号:     " << setw(28) << studentId << " │" << endl;
-    cout << "│ 宿舍楼:   " << setw(28) << dormitory << " │" << endl;
-    cout << "│ 年级:     " << setw(28) << grade << " │" << endl;
-    cout << "│ 房间:     " << setw(28) << address << " │" << endl;
-    cout << "│ 电话:     " << setw(28) << phone << " │" << endl;
-    cout << "└────────────────────────────────────────┘" << endl;
-}
-
-double StudentUser::calculateFee(double usage, double price, double freeQuota) const {
-    // 学生有免费额度，超出部分按较高价格计费
-    if (usage <= freeQuota) {
-        return 0.0;  // 在免费额度内
-    }
-    return (usage - freeQuota) * price;  // 超出部分计费
-}
-
-// ==================== MeterRecord 类实现 ====================
-
-MeterRecord::MeterRecord(const string& meterId, const string& userId,
-                         const string& lastDate, const string& currentDate,
-                         double lastRead, double currentRead)
-    : meterId(meterId), userId(userId), 
-      lastReadDate(lastDate), currentReadDate(currentDate),
-      lastReading(lastRead), currentReading(currentRead),
-      fee(0.0), isPaid(false) {
-    usage = currentRead - lastRead;
-    if (usage < 0) usage = 0;  // 防止负数
-}
-
-void MeterRecord::display() const {
-    cout << "┌────────────────────────────────────────────┐" << endl;
-    cout << "│ " << setw(10) << left << getRecordType() << " 记录                          │" << endl;
-    cout << "├────────────────────────────────────────────┤" << endl;
-    cout << "│ 表ID:       " << setw(30) << left << meterId << " │" << endl;
-    cout << "│ 用户ID:     " << setw(30) << userId << " │" << endl;
-    cout << "│ 上次抄表:   " << setw(30) << lastReadDate << " │" << endl;
-    cout << "│ 本次抄表:   " << setw(30) << currentReadDate << " │" << endl;
-    cout << "│ 上次度数:   " << setw(28) << fixed << setprecision(2) << lastReading 
-         << getUnit() << " │" << endl;
-    cout << "│ 本次度数:   " << setw(28) << currentReading << getUnit() << " │" << endl;
-    cout << "│ 本次用量:   " << setw(28) << usage << getUnit() << " │" << endl;
-    cout << "│ 应缴费用:   " << setw(30) << fee << "元 │" << endl;
-    cout << "│ 缴费状态:   " << setw(30) << (isPaid ? "已缴费" : "未缴费") << " │" << endl;
-    cout << "└────────────────────────────────────────────┘" << endl;
-}
-
-// ==================== WaterMeterRecord 类实现 ====================
-
-WaterMeterRecord::WaterMeterRecord(const string& meterId, const string& userId,
-                                   const string& lastDate, const string& currentDate,
-                                   double lastRead, double currentRead)
-    : MeterRecord(meterId, userId, lastDate, currentDate, lastRead, currentRead) {}
-
-// ==================== ElectricMeterRecord 类实现 ====================
-
-ElectricMeterRecord::ElectricMeterRecord(const string& meterId, const string& userId,
-                                         const string& lastDate, const string& currentDate,
-                                         double lastRead, double currentRead)
-    : MeterRecord(meterId, userId, lastDate, currentDate, lastRead, currentRead) {}
-
-// ==================== GasMeterRecord 类实现 ====================
-
-GasMeterRecord::GasMeterRecord(const string& meterId, const string& userId,
-                               const string& lastDate, const string& currentDate,
-                               double lastRead, double currentRead)
-    : MeterRecord(meterId, userId, lastDate, currentDate, lastRead, currentRead) {}
 
 // ==================== UtilityManagementSystem 类实现 ====================
 
@@ -998,7 +767,6 @@ void UtilityManagementSystem::showQueryMenu() {
         cout << "\n===== 费用查询 =====" << endl;
         cout << "1. 查询指定用户费用" << endl;
         cout << "2. 查看所有费用记录" << endl;
-        cout << "3. 重新计算所有费用" << endl;
         cout << "0. 返回上级菜单" << endl;
         cout << "请选择: ";
         choice = safeInputInt();
@@ -1006,7 +774,6 @@ void UtilityManagementSystem::showQueryMenu() {
         switch (choice) {
             case 1: queryUserFees(); break;
             case 2: queryAllFees(); break;
-            case 3: calculateAllFees(); break;
             case 0: break;
             default: cout << "无效选择！" << endl;
         }
@@ -1034,14 +801,8 @@ void UtilityManagementSystem::showPaymentMenu() {
 
 void UtilityManagementSystem::run() {
     int choice;
-    
-    cout << "\n╔══════════════════════════════════════════════════════════╗" << endl;
-    cout << "║        欢迎使用高校水电煤气管理信息系统                    ║" << endl;
-    cout << "╚══════════════════════════════════════════════════════════╝" << flush;
-    
     do {
         showMainMenu();
-        cout << flush;  // 确保菜单立即显示
         choice = safeInputInt();
         
         switch (choice) {
@@ -1049,20 +810,28 @@ void UtilityManagementSystem::run() {
             case 2: showRecordMenu(); break;
             case 3: showQueryMenu(); break;
             case 4: showPaymentMenu(); break;
-            case 5:
-                displayPriceStandard();
-                cout << "\n是否修改收费标准？(1-是, 0-否): ";
-                {
-                    int modify = safeInputInt();
-                    if (modify == 1) modifyPriceStandard();
-                }
+            case 5: {
+                int subChoice;
+                do {
+                    cout << "\n===== 收费标准 =====" << endl;
+                    cout << "1. 查看收费标准" << endl;
+                    cout << "2. 修改收费标准" << endl;
+                    cout << "0. 返回上级菜单" << endl;
+                    cout << "请选择: ";
+                    subChoice = safeInputInt();
+                    
+                    switch (subChoice) {
+                        case 1: displayPriceStandard(); break;
+                        case 2: modifyPriceStandard(); break;
+                        case 0: break;
+                        default: cout << "无效选择！" << endl;
+                    }
+                } while (subChoice != 0);
                 break;
+            }
             case 6: initTestData(); break;
-            case 0:
-                cout << "\n感谢使用，再见！" << endl;
-                break;
-            default:
-                cout << "无效选择，请重新输入！" << endl;
+            case 0: cout << "感谢使用，再见！" << endl; break;
+            default: cout << "无效选择，请重新输入！" << endl;
         }
     } while (choice != 0);
 }
